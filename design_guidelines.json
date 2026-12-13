@@ -1,0 +1,153 @@
+{
+  "theme": "light",
+  "archetype": "Organic Industrial Mandi (Trust, Materiality, Trade Utility)",
+  "color_tokens": {
+    "primary": "#0D5C3A",
+    "primary_hover": "#09432A",
+    "primary_subtle": "#EAF4EE",
+    "ink_main": "#111827",
+    "ink_muted": "#4B5563",
+    "ink_faint": "#9CA3AF",
+    "surface_canvas": "#F4F6F2",
+    "surface_card": "#FFFFFF",
+    "surface_subtle": "#EBEFE8",
+    "border_strong": "#CBD5E1",
+    "border_subtle": "#E2E8F0",
+    "status": {
+      "live": { "bg": "#DCFCE7", "text": "#166534", "border": "#86EFAC" },
+      "verified": { "bg": "#E0E7FF", "text": "#3730A3", "border": "#A5B4FC" },
+      "in_review": { "bg": "#FEF3C7", "text": "#92400E", "border": "#FCD34D" },
+      "pending": { "bg": "#FFEDD5", "text": "#9A3412", "border": "#FDBA74" },
+      "reserved": { "bg": "#F3E8FF", "text": "#6B21A8", "border": "#D8B4FE" },
+      "sold": { "bg": "#F1F5F9", "text": "#475569", "border": "#CBD5E1" }
+    }
+  },
+  "typography": {
+    "headline_font": "Outfit, sans-serif",
+    "body_font": "Plus Jakarta Sans, sans-serif",
+    "scale": {
+      "h1": "text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900 leading-tight",
+      "h2": "text-2xl sm:text-3xl font-bold tracking-tight text-slate-900",
+      "h3": "text-xl sm:text-2xl font-semibold text-slate-900",
+      "h4_card": "text-lg font-semibold text-slate-900",
+      "body": "text-base text-slate-700 leading-normal",
+      "small": "text-sm text-slate-500",
+      "label": "text-xs font-bold tracking-wider uppercase text-slate-500"
+    }
+  },
+  "geometry": {
+    "radius_button": "rounded-lg",
+    "radius_card": "rounded-xl",
+    "radius_badge": "rounded-md",
+    "border_rule": "1px solid border-slate-300 or border-slate-200",
+    "shadow_rule": "shadow-none sm:shadow-sm"
+  },
+  "component_specs": {
+    "button_primary": "min-h-[52px] px-6 bg-[#0D5C3A] hover:bg-[#09432A] text-white font-semibold text-base rounded-lg inline-flex items-center justify-center gap-2 active:scale-[0.99] transition-colors focus:ring-2 focus:ring-[#0D5C3A] focus:ring-offset-2",
+    "button_secondary": "min-h-[52px] px-6 bg-white hover:bg-slate-50 text-slate-900 border-2 border-slate-300 font-semibold text-base rounded-lg inline-flex items-center justify-center gap-2 transition-colors",
+    "input_field": "min-h-[52px] w-full rounded-lg border-2 border-slate-300 bg-white px-4 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0D5C3A] focus:ring-1 focus:ring-[#0D5C3A]",
+    "card_stock": "bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col gap-3 hover:border-slate-400 transition-colors",
+    "card_metric": "bg-white border border-slate-200 rounded-xl p-4 sm:p-6",
+    "table_admin": "w-full text-left text-sm border-collapse divide-y divide-slate-200 bg-white",
+    "table_header": "bg-slate-100 text-slate-700 font-bold px-4 py-3 text-xs uppercase tracking-wider",
+    "table_row": "hover:bg-slate-50 border-b border-slate-200 px-4 py-3.5 text-slate-800",
+    "bottom_nav": "fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 py-2 px-4 flex items-center justify-around sm:hidden",
+    "chat_bubble_supplier": "max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-br-sm bg-[#0D5C3A] text-white px-4 py-3 text-base shadow-sm",
+    "chat_bubble_assistant": "max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-bl-sm bg-white border border-slate-200 text-slate-900 px-4 py-3 text-base shadow-sm"
+  },
+  "landing_page_structure": [
+    {
+      "section": "Header",
+      "copy": "R9 (Simple wordmark) | Sign In"
+    },
+    {
+      "section": "Hero Definition",
+      "headline": "India's mandi for recycled and scrap battery lots.",
+      "subtext": "Direct trade between verified scrap collectors, aggregators, and battery recycling factories.",
+      "primary_actions": ["Sell batteries", "Buy batteries"]
+    },
+    {
+      "section": "Live Stock Preview",
+      "title": "Current battery lots ready for trade",
+      "card_fields": ["photo", "title", "battery_type", "brand", "quantity", "condition", "lot_id"],
+      "action": "View all lots"
+    },
+    {
+      "section": "How It Works: For Sellers",
+      "step_1": "List your lot: Share photos, weight in kg/tons, battery type and location.",
+      "step_2": "Get direct mandi offers: Verified recyclers bid without middlemen.",
+      "step_3": "Safe mandi payout: Hand over stock upon payment confirmation."
+    },
+    {
+      "section": "How It Works: For Buyers",
+      "step_1": "Inspect live lots: Real photos, verified weight, GST status and lot ID.",
+      "step_2": "Lock trade price: Commit quantity and confirm payment through R9 escrow.",
+      "step_3": "Direct yard dispatch: Receive stock with mandi weight slip and gate pass."
+    },
+    {
+      "section": "Why Deal Through R9",
+      "point_1": "Verified businesses only: Every buyer and seller undergoes GST and business check.",
+      "point_2": "R9 handles the deal in between: Safe token payment and pickup coordination.",
+      "point_3": "Your details stay private: Yard address and direct contact stay confidential until deal confirmation."
+    },
+    {
+      "section": "Battery Types We Take",
+      "items": [
+        "Inverter Lead-Acid Batteries",
+        "Automotive & Truck Batteries (SLI)",
+        "E-Rickshaw Battery Packs",
+        "Solar Tubular Battery Banks",
+        "Telecom & UPS VRLA AGM/Gel",
+        "Lithium EV Packs & Scrap Cells"
+      ]
+    },
+    {
+      "section": "Quick Sign-In",
+      "headline": "Enter your registered mobile or email to trade",
+      "cta": "Get Login OTP"
+    }
+  ],
+  "registration_step_grouping": {
+    "supplier_registration": [
+      {
+        "step": 1,
+        "title": "Business Basics",
+        "fields": ["Trader / Scrap Business Name", "Contact Person Name", "Mobile Number (10 digits)"]
+      },
+      {
+        "step": 2,
+        "title": "Yard Location",
+        "fields": ["Yard Address", "6-digit Pincode (e.g. 110006)", "City / State", "Primary Battery Scrap Handled"]
+      },
+      {
+        "step": 3,
+        "title": "Trade Documents",
+        "fields": ["GSTIN (e.g. 07AAAAA0000A1Z5) or PAN", "State Pollution Board NOC (Optional)", "Review & Submit"]
+      }
+    ],
+    "buyer_registration": [
+      {
+        "step": 1,
+        "title": "Recycling Entity",
+        "fields": ["Company / Smelter Name", "Authorized Representative", "Mobile & Email"]
+      },
+      {
+        "step": 2,
+        "title": "Plant Details",
+        "fields": ["Factory / Warehouse Address", "Pincode", "Monthly Recycling Capacity (Tons/Month)"]
+      },
+      {
+        "step": 3,
+        "title": "Compliance Check",
+        "fields": ["GSTIN", "SPCB / CPCB Battery Waste Authorization Number", "Review & Submit"]
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Retain simple high-contrast wordmark 'R9' with dark green text.",
+    "Mobile bottom nav bar must be visible on viewports < 640px with min-h-[56px] tap items.",
+    "Chat flow in supplier assistant must feature 48px tap targets, large readable font (16px base), photo picker icon and send button.",
+    "All inputs must have numeric virtual keyboard flags (inputMode='numeric') where applicable (phone, pincode, weight, GST).",
+    "Every interactive element, table row, filter, and status badge must have explicit data-testid attributes."
+  ]
+}

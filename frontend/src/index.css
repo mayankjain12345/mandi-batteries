@@ -4,72 +4,39 @@
 
 body {
     margin: 0;
-    font-family:
-        -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-        "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
-        sans-serif;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    background: #f4f6f2;
+    color: #132a1c;
 }
 
-code {
-    font-family:
-        source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
+h1, h2, h3, h4, .font-display {
+    font-family: "Outfit", system-ui, sans-serif;
 }
 
 @layer base {
     :root {
-        --background: 0 0% 100%;
-        --foreground: 0 0% 3.9%;
+        --background: 90 18% 96%;
+        --foreground: 143 38% 12%;
         --card: 0 0% 100%;
-        --card-foreground: 0 0% 3.9%;
+        --card-foreground: 143 38% 12%;
         --popover: 0 0% 100%;
-        --popover-foreground: 0 0% 3.9%;
-        --primary: 0 0% 9%;
-        --primary-foreground: 0 0% 98%;
-        --secondary: 0 0% 96.1%;
-        --secondary-foreground: 0 0% 9%;
-        --muted: 0 0% 96.1%;
-        --muted-foreground: 0 0% 45.1%;
-        --accent: 0 0% 96.1%;
-        --accent-foreground: 0 0% 9%;
-        --destructive: 0 84.2% 60.2%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 0 0% 89.8%;
-        --input: 0 0% 89.8%;
-        --ring: 0 0% 3.9%;
-        --chart-1: 12 76% 61%;
-        --chart-2: 173 58% 39%;
-        --chart-3: 197 37% 24%;
-        --chart-4: 43 74% 66%;
-        --chart-5: 27 87% 67%;
-        --radius: 0.5rem;
-    }
-    .dark {
-        --background: 0 0% 3.9%;
-        --foreground: 0 0% 98%;
-        --card: 0 0% 3.9%;
-        --card-foreground: 0 0% 98%;
-        --popover: 0 0% 3.9%;
-        --popover-foreground: 0 0% 98%;
-        --primary: 0 0% 98%;
-        --primary-foreground: 0 0% 9%;
-        --secondary: 0 0% 14.9%;
-        --secondary-foreground: 0 0% 98%;
-        --muted: 0 0% 14.9%;
-        --muted-foreground: 0 0% 63.9%;
-        --accent: 0 0% 14.9%;
-        --accent-foreground: 0 0% 98%;
-        --destructive: 0 62.8% 30.6%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 0 0% 14.9%;
-        --input: 0 0% 14.9%;
-        --ring: 0 0% 83.1%;
-        --chart-1: 220 70% 50%;
-        --chart-2: 160 60% 45%;
-        --chart-3: 30 80% 55%;
-        --chart-4: 280 65% 60%;
-        --chart-5: 340 75% 55%;
+        --popover-foreground: 143 38% 12%;
+        --primary: 154 75% 21%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 108 20% 95%;
+        --secondary-foreground: 143 38% 12%;
+        --muted: 108 20% 95%;
+        --muted-foreground: 215 16% 40%;
+        --accent: 108 20% 95%;
+        --accent-foreground: 143 38% 12%;
+        --destructive: 0 72% 51%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 100 16% 89%;
+        --input: 213 27% 84%;
+        --ring: 154 75% 21%;
+        --radius: 0.6rem;
     }
 }
 
@@ -80,6 +47,93 @@ code {
     body {
         @apply bg-background text-foreground;
     }
+}
+
+@layer components {
+    .r9-input {
+        @apply w-full min-h-[52px] rounded-lg border-2 border-slate-300 bg-white px-4 text-base text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 disabled:bg-slate-100 disabled:text-slate-500;
+    }
+    .r9-input-error {
+        @apply border-red-500 focus:ring-red-500 focus:border-red-500;
+    }
+    .r9-btn {
+        @apply inline-flex items-center justify-center gap-2 min-h-[52px] px-6 rounded-lg font-semibold text-base transition-colors disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2;
+    }
+    .r9-btn-primary {
+        @apply bg-emerald-700 text-white hover:bg-emerald-800 active:bg-emerald-900;
+    }
+    .r9-btn-dark {
+        @apply bg-[#132A1C] text-white hover:bg-[#0c1c12];
+    }
+    .r9-btn-outline {
+        @apply border-2 border-slate-300 bg-white text-slate-900 hover:bg-slate-50;
+    }
+    .r9-btn-danger {
+        @apply bg-red-600 text-white hover:bg-red-700;
+    }
+    .r9-card {
+        @apply bg-white border border-slate-200 rounded-xl;
+    }
+    .r9-label {
+        @apply text-xs font-semibold tracking-wider uppercase text-slate-500;
+    }
+}
+
+@keyframes r9-rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.r9-rise {
+    animation: r9-rise 0.4s ease-out both;
+}
+
+/* Motion language: short, transform/opacity only. Content is fully visible without it. */
+html { scroll-behavior: smooth; }
+/* No fill mode: a kept transform would trap fixed sheets inside <main>. */
+.r9-page { animation: r9-rise 0.22s ease-out; }
+.r9-btn { transition-property: background-color, border-color, color, transform; transition-duration: 150ms; }
+.r9-btn:active:not(:disabled) { transform: scale(0.97); }
+@keyframes r9-pop {
+    0% { transform: scale(0.85); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+[data-status] { animation: r9-pop 0.25s ease-out both; }
+.r9-lift { transition: transform 180ms ease-out, box-shadow 180ms ease-out, border-color 180ms ease-out; }
+.r9-lift:hover { transform: translateY(-4px); box-shadow: 0 10px 24px -12px rgba(19, 42, 28, 0.35); }
+.r9-lift:active { transform: translateY(-1px) scale(0.985); }
+
+[data-reveal="pending"] { opacity: 0; transform: translateY(18px); }
+[data-reveal="in"] { opacity: 1; transform: none; transition: opacity 0.5s ease-out, transform 0.5s ease-out; transition-delay: var(--reveal-delay, 0ms); }
+
+@keyframes r9-kenburns {
+    from { transform: scale(1); }
+    to { transform: scale(1.08); }
+}
+.r9-hero-photo { opacity: 0; transition: opacity 1.2s ease-in-out; }
+.r9-hero-photo.is-on { opacity: 1; animation: r9-kenburns 9s ease-out both; }
+@keyframes r9-ping {
+    0% { transform: scale(1); opacity: 0.7; }
+    100% { transform: scale(2.4); opacity: 0; }
+}
+.r9-ping { animation: r9-ping 1.8s ease-out infinite; }
+@keyframes r9-flow {
+    from { background-position: 0 0; }
+    to { background-position: 24px 0; }
+}
+.r9-flow-line {
+    background-image: linear-gradient(90deg, #0d5c3a 50%, transparent 50%);
+    background-size: 12px 3px;
+    animation: r9-flow 0.9s linear infinite;
+}
+.r9-noscroll::-webkit-scrollbar { display: none; }
+.r9-noscroll { scrollbar-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .r9-rise, .r9-page, [data-status], .r9-ping, .r9-flow-line, .r9-hero-photo.is-on { animation: none !important; }
+    .r9-lift, .r9-btn, .r9-hero-photo { transition: none !important; }
+    .r9-lift:hover, .r9-lift:active, .r9-btn:active { transform: none !important; }
+    [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
 
 @layer base {

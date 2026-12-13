@@ -1,0 +1,47 @@
+{
+  "summary": "Phase 4 tested end to end using only test accounts and TEST lots. Areas covered: pipeline, matching/allocation, release/cancel/close, stage rules, buyer privacy, requirements board, internal notes, records, source/price, guards, dashboard, landing tiles, and a full phone E2E (supplier Add stock chat in 2 messages -> admin approve -> buyer request -> admin Suggest/Confirm/message/Confirmed -> buyer covered + message -> admin close -> Sold for supplier, gone from buyer and public stock). New pytest suite test_r9_phase4_pipeline.py: 20/20 pass after one test-assertion fix (the dashboard only returns open stages, which is by design). Phase 3 regression: 22/22 pass. openapi.json returns 200. Sign-in/out works for supplier, buyer and admin. No allocation from sample lots. No new-account registration (not possible in test mode; covered in earlier iterations).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/admin/requests/{id}/allocations", "issue": "Allocation is not capped at what the request still needs. Example: a 100 kg request accepted 1000 kg (the whole lot), and the lot became Reserved. The buyer sees 'Your request is covered.' and closing would sell 10x what was asked. The planner UI also gives no warning when Chosen > Still to cover. Suggest rejecting (or warning on) a total above to_cover."},
+      {"endpoint": "GET /api/buyer/stock/{lot_id} history", "issue": "Buyer lot history shows 'Reserved' -> 'Live on R9' flips caused by OTHER buyers' allocations and releases, with timestamps. Only whole-lot reservations show. This is a small leak of allocation activity; consider hiding reservation-driven steps from buyers."},
+      {"endpoint": "POST /api/admin/requests/{id}/allocations vs cancel (admin or buyer)", "issue": "Race: confirm_allocation checks the request status once, before take(). If the request is cancelled at the same moment, an active allocation can be left on a cancelled request (orphan reservation). Low probability. Fix: after the takes, re-check the request status and give back if it is finished, or do a conditional update."},
+      {"endpoint": "POST /api/admin/requests/{id}/allocations", "issue": "Items with quantity <= 0 are silently dropped when mixed with valid items. You only get 422 when every item is <= 0. Acceptable for blank UI inputs, but worth noting."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/admin/requests board at 1920", "issues": ["The 6 columns sit in a ~1100px container with overflow-x:auto, so Closed and Cancelled are off-screen even on a 1920 screen (the board's scrollWidth is 1596 inside a 1104px box). Consider a wider container for the board or narrower columns."]},
+      {"screen": "/admin/requests board + phone groups", "issues": ["Each stage shows only the first 30 cards (slice(0,30)) with no 'show more' or 'showing 30 of N'. Cancelled already has 30+ entries."]},
+      {"screen": "Planner / listing labels", "issues": ["Grammar: 'Free: 1 tons'. quantity_label gives '1 tons'; it should read '1 ton'."]},
+      {"screen": "Add stock chat at 390", "issues": ["The ready card's 'Review and submit' button sits partly under the sticky composer until you scroll.", "The assistant answered in Hinglish to an English message (possibly by design for the supplier's language)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_r9_phase4_pipeline.py", "/app/backend/tests/test_r9_phase3_buyer.py", "/app/test_reports/pytest/pytest_phase4.xml", "/app/tests/p4_ui_setup.py", "/app/tests/p4_edge.py", "/app/tests/p4_cleanup.py"],
+  "action_items": [
+    "Cap allocation totals at the request's remaining need (server 409/422), or at least warn in AllocationPlanner when Chosen > Still to cover",
+    "Consider hiding reservation-driven Reserved/Live steps from the buyer lot history (they reveal other buyers' activity)",
+    "Re-check the request status after the takes in confirm_allocation to avoid orphan allocations on a request cancelled at the same moment",
+    "Pipeline board at desktop: make Closed/Cancelled visible without sideways scroll; add 'show more' beyond 30 cards per stage",
+    "Fix '1 tons' wording in quantity_label"
+  ],
+  "critical_code_review_comments": [
+    "alloc.take uses an optimistic conditional update (the filter matches the counters and quantities read). This is sound: the concurrent test gave exactly one 200 and one 409, and the lot was never over-allocated.",
+    "confirm_allocation rolls back with give_back(), which writes 'Reservation released' history entries on the lot even for the failed attempt. Harmless, but it adds noise to the lot history (the buyer may see Reserved->Live flips).",
+    "listings.py is 823 lines (over the 700-line guideline); consider splitting the admin/supplier routers.",
+    "AdminOrgDetail had its own notes block without the data-testid='internal-notes' wrapper (added by tester)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_r9_phase4_pipeline.py (new)",
+    "/app/backend/tests/test_r9_phase3_buyer.py (test_request_other_delivery_no_band_change now cancels the request it creates, so regression runs no longer leave open 'new' requests in the pipeline)",
+    "/app/frontend/src/pages/admin/AdminOrgDetail.jsx (added data-testid='internal-notes' to the org notes section)"
+  ],
+  "success_rate": {"backend": "100% (20/20 phase4 + 22/22 phase3; 4 minor design/edge findings)", "frontend": "100% of tested flows pass; minor design notes only"},
+  "seed_data_creation": "TEST lots (test-supplier): R9-BAT-000035 (sold), 000036/000037/000038 (taken down), 000039 (sold), 000040/000041 (taken down), 000042 (phone chat lot, sold). Requests (test-buyer): R9-REQ-000036, 000043, 000044 closed; 000037-000040, 000045-000050 cancelled; 000041/000042 (phase3 regression run, cancelled). Requirements: R9-NEED-000016 (fulfilled), 000017/000018 (phase3, closed), 000019 (closed). Internal notes on these TEST records and on the test supplier/buyer orgs. No TEST lot is left in public stock and no open TEST request is left.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run with: REACT_APP_BACKEND_URL=... pytest tests/test_r9_phase4_pipeline.py -n 0 (it creates 4 TEST lots and takes them down at the end). Phase 3 tests use buyer stock items[0], which may be a TEST lot if one is live. Pre-existing open 'new' test-buyer requests on sample lots (R9-REQ-000003/5/8/22/23/25/27) were left by earlier runs; I did not touch them. 'Remove all sample data' was not pressed. Not tested: registration of brand-new accounts (not possible in test mode).",
+  "rca of the issue": "Over-cover: confirm_allocation/alloc.take only check against the lot's free quantity; nothing compares the item total to SuggestOut.to_cover (requested - covered)."
+}

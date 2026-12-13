@@ -1,0 +1,40 @@
+{
+  "summary": "Phase 3 (buyer side) + landing redesign tested end to end. Backend: new pytest suite tests/test_r9_phase3_buyer.py, 22/22 passing. It covers privacy key whitelists and forbidden-word scans on /buyer/stock and the lot detail for 15 lots, band ordering and band filters, query params that try to triangulate distance being ignored, OpenAPI having no location params, all filters including tons vs kg conversion, request create/validation/cancel/409, a request with a Mumbai delivery address leaving every band unchanged, requirement create/close/409, supplier 403 on buyer and admin request endpoints, 401 when signed out, admin counts and detail, public stock keys and total, and the pending-buyer flow with restore. UI at 390 and 1920: buyer stock, filter sheet, no-results state, lot page, request flow (empty, bad pincode, past date, success, cancel), requirement flow, pending-buyer UI (changed in the Profile UI), admin dashboard, request list and detail, landing page (all listed interactions), public /stock, redirect from /stock/{lot} for a signed-in buyer, nav highlight, sign in/out for all accounts, supplier listings, chat resume plus one Hinglish message (reply in Latin script, no Devanagari, no self-correction). No privacy leak found. The test buyer ends VERIFIED at Okhla, New Delhi 110020.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/buyer/stock/{lot_id}", "issue": "If the lot's supplier organisation document is missing, `supplier` is None and `supplier['status']` raises TypeError, giving a 500 instead of a 404 (buyer.py line 344). Edge case only, not reproduced live."},
+      {"endpoint": "POST /api/buyer/requests", "issue": "quantity_units=0 or quantity_weight=0 passes the `0 <= x` check even though the message says 'above 0'. It is stored as None, so this is harmless, but the check is inconsistent with the message."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Landing battery tiles (390px)", "issues": ["The revealed info overlay on the 'Car and truck' lead-acid tile overflows by about 3px (scrollHeight 176 vs clientHeight 173). The text is centred with overflow hidden, so its first and last lines are slightly cut off."]},
+      {"screen": "Landing live stock carousel", "issues": ["The 'All 15' chip shows only 12 cards, because the carousel is capped and 'See all 15 lots' covers the rest. This may look like a wrong count; consider a label like 'Showing 12 of 15'."]},
+      {"screen": "Request form / requirement form", "issues": ["needed-by uses the browser's native <input type=date> rather than a styled date picker. This works, but it looks different from the rest of the form."]},
+      {"screen": "My requests (390px)", "issues": ["The lot ID in each row is cut short ('Lot R9-BAT-0...') when the status badge reads CANCELLED. Admin request cards at 390 also cut the title short next to the long 'CANCELLED BY BUYER' badge."]},
+      {"screen": "Admin requests table (1920)", "issues": ["The request ID wraps onto two lines ('R9-REQ-' / '000006'). Use whitespace-nowrap."]},
+      {"screen": "Pending buyer stock cards", "issues": ["Cards show the hardcoded REGION_LABEL 'Delhi NCR' (Stock.jsx line 9) whatever the lot's real location. This is not a leak, but it becomes wrong once a lot outside NCR goes live."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_r9_phase3_buyer.py"],
+  "action_items": [
+    "Guard buyer_lot against a missing supplier organisation (treat it as not live and return 404).",
+    "Optional polish: tile overlay overflow, admin request ID nowrap, truncation in mobile request rows, the 12-of-15 carousel label, and a styled date picker."
+  ],
+  "critical_code_review_comments": [
+    "Privacy design is solid: response_model whitelists, _band returns only a band label, no location query params, and history labels are mapped through _LOT_WORDS / _REQUEST_WORDS.",
+    "buyer.py is 567 lines and getting close to the 700-line split guideline.",
+    "_live_lots loads up to 1000 listings and filters them in Python. This is fine at MVP scale; move the category, condition and brand filters into the Mongo query later.",
+    "The buyer stock band filter `within_X` is cumulative and `over_500` is exact. This is the intended behaviour and was verified."
+  ],
+  "updated_files": ["/app/backend/tests/test_r9_phase3_buyer.py"],
+  "success_rate": {"backend": "100% (22/22)", "frontend": "~97% (all flows pass; minor design issues only)"},
+  "seed_data_creation": "Records created by this run on the test accounts and left in place. Requests: R9-REQ-000002, 000004, 000006 (cancelled) and R9-REQ-000003, 000005 (New, Mumbai 400001 delivery, lot R9-BAT-000016). Requirements: R9-NEED-000002, 000003, 000004 (all closed). One supplier chat draft, R9-BAT-000032, from the single Hinglish message. The test-buyer org was temporarily set to pending twice (once by API, once through the Profile UI), and each time restored to pincode 110020 and re-verified by test-admin. Final state: verified, New Delhi 110020. No non-test data was touched; sample-data removal was not called.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run the Phase 3 suite serially: `pytest tests/test_r9_phase3_buyer.py -p no:xdist -o addopts=''` (or -n 0). The test_pending_flow_and_restore test temporarily makes test-buyer pending and must not run in parallel with the other buyer tests. Its finally block restores pincode 110020 and calls the admin verify endpoint. The forbidden-word scan uses word boundaries, because lot titles contain 'mobile phone', 'factory' and 'capacity'. 'Price on request' could not be checked live: no live lot without an indicative price exists, and sample lots must not be edited. It was verified in code instead (price_on_request = verified and indicative_price is None; BuyerLot.jsx line 60 renders 'Price on request').",
+  "not_tested": "'Price on request' live UI (no suitable lot). A second buyer reading someone else's request (only one test buyer; verified as 404 for a random ObjectId). The tap-to-swipe hero crossfade timing (dots exist)."
+}

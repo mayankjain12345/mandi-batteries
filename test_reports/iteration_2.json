@@ -1,0 +1,48 @@
+{
+  "summary": "Phase 2 (listings, AI assistant chat, photos, public stock, admin listing workflow, redesign) tested end-to-end via pytest (12 API tests + 41 Phase-1 regression) and Playwright at 390x844 and 1920x1080. All flows work. One HIGH privacy bug found and fixed: assistant-generated extra_specifications row labelled 'Source' (collection info) was exposed on /api/public/stock/{lot_id}.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "GET /api/public/stock/{lot_id}", "issue": "FIXED by testing agent. _public_specs() excluded built-in Source/How-it-was-collected rows but appended l.extra_specifications unfiltered; the assistant (despite prompt) saved an extra row {label:'Source', value:'Collected from homes and shops'} on R9-BAT-000001, which appeared publicly once live. Added label filter (labels containing 'source'/'collect' dropped) in public.py _public_specs.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "assistant tool set_listing_card / apply_fields", "issue": "Root cause remains: LLM adds extra_specifications duplicating standard rows (Source). Admin/supplier spec table shows 'Source' twice (Scrap dealer + Collected from homes and shops). Suggest filtering duplicate/standard labels (type, brand, quantity, voltage, capacity, condition, source, collected) in apply_fields when saving extra_specifications."},
+      {"endpoint": "DELETE /api/admin/listings/{id}/photos/{pid}", "issue": "No minimum-photo guard: admin can remove the last photo of a live/in_review listing (supplier endpoint blocks this for in_review)."},
+      {"endpoint": "POST /api/admin/organisations/{id}/reject", "issue": "When a verified supplier is later rejected, its listings stay status 'live' in admin views but are silently hidden from public stock (verified filter). Consider surfacing this in admin listing detail/list."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Supplier mobile bottom nav", "issue": "On /supplier/listings/{id}/chat (after first message / on resume) the bottom nav highlights 'My listings' instead of 'Add stock'.", "selector": "mobile-nav-add-stock", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Stock cards (landing/buyer home)", "issues": ["'Delhi NCR' is a hardcoded REGION_LABEL for every card (public card has no city); a real non-NCR lot would be mislabelled."]},
+      {"screen": "Admin listings All tab", "issues": ["Filters (search/status/type/city/sample) are not reflected in URL; only view=all/org_id persist on reload."]},
+      {"screen": "Forms", "issues": ["Native <select> elements used for price basis / filters (acceptable, consistent)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_r9_phase2_listings.py", "/app/backend/tests/test_r9_phase1.py", "/app/test_reports/pytest/pytest_phase2.xml", "/app/test_reports/pytest/pytest_regression.xml"],
+  "action_items": [
+    "Keep the public.py _public_specs filter; additionally sanitise extra_specifications in apply_fields/assistant tool so duplicates of standard rows (Source, How it was collected, etc.) are never stored.",
+    "Optional: block admin removing the last photo of live/in_review listings.",
+    "Optional: highlight Add stock in mobile nav on /supplier/listings/:id/chat."
+  ],
+  "critical_code_review_comments": [
+    "listings.py is 769 lines (>700) - split models / supplier routes / admin routes / photos.",
+    "public_stock() loads up to 200 live docs then filters verified orgs in Python before limit - fine now, use aggregation/$lookup when stock grows.",
+    "admin_list imports re inside the function; move to module top.",
+    "Privacy model good: PublicStockCard/PublicLotOut explicit allowlists; SupplierListingOut has no indicative_price/org_id/supplier_user_id/is_sample; SupplierHistoryOut has only id/from/to/reason/by/at; photo endpoints auth-checked."
+  ],
+  "updated_files": ["/app/backend/public.py (_public_specs filter for extra spec rows with 'source'/'collect' labels)", "/app/backend/tests/test_r9_phase2_listings.py (new)"],
+  "success_rate": {"backend": "100% (after 1 privacy fix)", "frontend": "97% (1 low nav-highlight issue)"},
+  "seed_data_creation": "Created (test-supplier only): R9-BAT-000019 id 6b1e8d52509ea7aa37372bf0 (taken_down), R9-BAT-000020 id 6b1e8d54509ea7aa37372c00 (in_review), R9-BAT-000021 id 6b1e8d55509ea7aa37372c07 (soft-deleted draft), R9-BAT-000022 id 6b1e8d70509ea7aa37372c0b (chat draft, soft-deleted via UI). Pre-existing test drafts now: R9-BAT-000001 (6b1e89ac615ea3c30218e8ed) taken_down after full live/reserved/sold/relist/take_down cycle with brand 'Exide (admin edited)', indicative 90-98 per_kg, units 42; R9-BAT-000017 Hindi (6b1e8c48f4a511755f5ef4ba) rejected then resubmitted -> in_review, +1 photo; R9-BAT-000018 Hinglish (6b1e8c48f4a511755f5ef4bd) +2 photos (admin removed nWVkJlSO2QO3ODy78ERCSQ), in_review. TEST supplier org 'Test Supplier Scrap' (6b1e8422359af8ffca5870a4) was temporarily rejected twice (reason 'TEST temporary reject...') to test approve-block, then re-verified; final status verified. No non-test data touched; sample stock not removed (only opened confirm + Cancel).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "not_tested": [
+    "Stepped registration (3-step Next/Back) - no fresh account possible without creating a real-email user; profile form verified non-stepped; step logic only code-reviewed.",
+    "'/api/photos/{id}' for a DIFFERENT real supplier - no second supplier test account; verified via sample-org photo returning 404 for test-supplier.",
+    "Assistant retry-on-error button (no error occurred) and Hindi/Hinglish chats (main agent already verified)."
+  ],
+  "context_for_next_testing_agent": "Use /app/backend/tests/test_r9_phase2_listings.py (TestLifecycle creates 3 listings per run and temporarily rejects then re-verifies the TEST supplier org). Privacy test test_no_source_rows_in_any_public_lot is the regression for the fixed leak. Chat used ~4 messages (1 English text + 1 photo). Landing: 8 cards, order hero->Live stock->How it works->Why R9->Batteries->Sign in, no overflow at 390/1920.",
+  "rca of the issue": "Leak: assistant tool writes extra_specifications freely; build_specs/_public_specs drop the built-in Source/How-collected rows but extra rows were appended unfiltered. Repro: assistant draft R9-BAT-000001 had extra row Source='Collected from homes and shops'; after approve, GET /api/public/stock/R9-BAT-000001 specifications contained it. Mitigation: filter in _public_specs (done) + sanitise at write time (recommended)."
+}

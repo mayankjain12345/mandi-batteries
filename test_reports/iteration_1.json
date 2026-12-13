@@ -1,0 +1,31 @@
+{
+  "summary": "R9 Phase 1 tested end to end (backend pytest: 35/35 passed; UI via Playwright on desktop 1920 and mobile 390). Working: landing CTAs go to /signin?intent=..., sign-in with code (a wrong code shows an error), choose-role, buyer registration with all inline errors (empty, invalid GST/PAN/mobile 12345 and 5xxxxxxxxx, pincode 999999 on blur and on submit, no battery type, volume), amber GST/PAN mismatch warning that still lets you submit, admin check pill 'PAN inside GST matches: Fail', session kept after refresh, logout, route guards, admin dashboard/queue tabs/detail, verify, reject (an empty reason shows an error), history with who and when, rejected -> Fix details and resubmit -> pending -> back in queue, profile non-tax edit keeps verified, PAN change sends verified to pending, admin lists search/filter by status/type/city, internal note kept after reload, privacy (no lat/lng/user_id/geo_precision/notes/history in own-org APIs), 401/403 matrix, role 409/403, openapi 200. No test-mode hints in the UI. One mobile overflow bug found and fixed (admin dashboard).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "AdminDashboard pending lists", "issue": "FIXED: horizontal overflow at 390px (scrollWidth 440). Cause: the grid had no explicit column template ('grid gap-10 lg:grid-cols-2'), so the implicit track took the min-content width of the truncated OrgList rows. Changed it to 'grid grid-cols-1 gap-10 lg:grid-cols-2'.", "selector": "[data-testid=dashboard-pending-suppliers]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Admin Verification queue", "issues": ["The list is sorted by updated_at ('Oldest first'), but each row shows created_at. A resubmitted or re-pended record (e.g. Smoke Scrap, registered 11:31 but updated 11:36) appears after a newer one, so the order looks random. Show 'updated/submitted' time in the queue, or sort by created_at."]},
+      {"screen": "Admin Dashboard", "issues": ["The 'New in 7 days' stat card links to /admin/queue, which shows pending only, not new sign-ups. Minor mismatch."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_r9_phase1.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Optional: in the queue, show the date that matches the sort order (updated_at), or sort by created_at",
+    "Optional: point the 'New in 7 days' card at a matching list",
+    "Note: the DB was NOT empty at test start. test-supplier already had org 'Smoke Scrap' (pending, PAN ABCDE1234G), and a real user mayank@emergent.sh (supplier org 'Mayank') existed. So the supplier choose-role -> register UI flow could not be run from a fresh state. The same steps were run in the UI for the buyer (OrgForm is shared), and the supplier validation was run through the API."
+  ],
+  "critical_code_review_comments": [
+    "auth.choose_role allows a role change when no organisation exists yet. That is intended, but a user can switch roles freely until registered. Fine for the spec.",
+    "OrgForm client-side mobile check expects exactly 10 digits. The input strips non-digits and caps at 10 characters, so pasting '+91 98765 43210' gets cut to '9198765432' and is accepted as the wrong number with no error. The server normalises +91, but the client never sends it. Consider normalising on paste.",
+    "Rejecting an already-rejected record returns 409. The UI hides the Reject button in that state, so this is OK."
+  ],
+  "updated_files": ["/app/frontend/src/pages/admin/AdminDashboard.jsx", "/app/backend/tests/test_r9_phase1.py"],
+  "success_rate": {"backend": "100% (35/35)", "frontend": "~97% (1 mobile overflow found and fixed)"},
+  "seed_data_creation": "Through the UI: registered buyer org 'TEST_Buyer Smelters' for test-buyer@r9test.in (pincode 400001, 25 units; first submitted with PAN ABCDE1234G, then rejected by test-admin, then resubmitted with ABCDE1234F, now pending). Changed the existing test-supplier org 'Smoke Scrap': verified by test-admin, contact person changed to 'Ramesh K Edited', PAN changed G->F (now pending). Added internal note 'TEST_note: called supplier, GST confirmed' on Smoke Scrap. These cannot be removed: the app has no delete endpoints, and nothing was deleted from the DB. Real user mayank@emergent.sh and its org were not touched. No request-code calls were made for real emails.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Regression: REACT_APP_BACKEND_URL=... pytest /app/backend/tests/test_r9_phase1.py. These tests do not depend on status (they need test-supplier and test-buyer to already have orgs). Validation tests use PUT with invalid data, so nothing is saved. Both test emails now have organisations, so choose-role can no longer be reached with them. Queue rows use nested data-testids (org-row-name-*, org-row-status-*), so count rows with 'a[data-testid^=org-row-]:not([data-testid*=-name-])' or use the 'N waiting' text."
+}
